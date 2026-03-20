@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Универсальный ИИ-Ассистент</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #222228;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c6ef5;
+    --accent2: #a896ff;
+    --text: #f0eff8;
+    --muted: #888898;
+    --user-bubble: #2a2556;
+    --bot-bubble: #1e1e24;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7c6ef5, #a896ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-icon {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 7px 9px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+  .btn-icon:hover { color: var(--text); border-color: var(--border2); }
+
+  /* Quick actions */
+  .quick-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .quick-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Manrope', sans-serif;
+  }
+  .chip:hover {
+    background: #2a2556;
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+
+  /* Chat area */
+  .chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .chat::-webkit-scrollbar { width: 4px; }
+  .chat::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Welcome */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    gap: 12px;
+    opacity: 0.9;
+  }
+  .welcome-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #4a3fa0, #7c6ef5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+  .welcome h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.4px;
+  }
+  .welcome p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 280px;
+  }
+  .welcome-examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .ex-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    font-family: 'Manrope', sans-serif;
+    line-height: 1.4;
+  }
+  .ex-card:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+    background: #1d1b35;
+  }
+  .ex-card .ex-icon { font-size: 16px; margin-bottom: 4px; display: block; }
+
+  /* Messages */
+  .msg {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    max-width: 100%;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .avatar.bot { background: linear-gradient(135deg, #4a3fa0, #7c6ef5); }
+  .avatar.user-av { background: #2d2d38; border: 1px solid var(--border2); }
+  .bubble {
+    max-width: calc(100% - 50px);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: break-word;
+  }
+  .bubble.bot {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+  .bubble.user {
+    background: var(--user-bubble);
+    border: 1px solid rgba(124,110,245,0.3);
+    border-top-right-radius: 4px;
+    color: #d8d0ff;
+  }
+  .bubble.typing {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 16px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* Input area */
+  .input-area {
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    transition: border-color 0.15s;
+  }
+  .input-row:focus-within {
+    border-color: var(--accent);
+  }
+  #userInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'Manrope', sans-serif;
+    resize: none;
+    max-height: 120px;
+    line-height: 1.5;
+    padding: 2px 0;
+  }
+  #userInput::placeholder { color: var(--muted); }
+  #sendBtn {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    color: #fff;
+  }
+  #sendBtn:hover { background: var(--accent2); transform: scale(1.05); }
+  #sendBtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .input-hint {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* API key modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 18px;
+    padding: 28px 24px;
+    max-width: 380px;
+    width: 100%;
+  }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+  .modal input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: 'Manrope', sans-serif;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .modal input:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+
+  /* Markdown-like rendering */
+  .bubble.bot code {
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 12.5px;
+    font-family: monospace;
+  }
+  .bubble.bot strong { color: #c8c0ff; }
+  .bubble.bot em { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+
+<!-- API Key Modal -->
+<div class="modal-bg" id="apiModal">
+  <div class="modal">
+    <div style="font-size:28px;margin-bottom:10px;">🔑</div>
+    <h3>Введите API ключ</h3>
+    <p>Для работы ассистента нужен API ключ Anthropic. Ключ хранится только в вашем браузере и никуда не передаётся.</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-api..." />
+    <button class="btn-primary" onclick="saveKey()">Начать работу</button>
+    <p style="margin-top:12px;font-size:11px;text-align:center;">
+      Получить ключ: <a href="https://console.anthropic.com" style="color:var(--accent2);">console.anthropic.com</a>
+    </p>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <div>
+      <div class="logo-text">Универсальный ИИ</div>
+      <div class="logo-sub">Powered by Claude</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" title="Сменить ключ" onclick="changeKey()">⚙</button>
+    <button class="btn-icon" title="Очистить чат" onclick="clearChat()">🗑</button>
+  </div>
+</header>
+
+<!-- Quick actions -->
+<div class="quick-bar">
+  <button class="chip" onclick="quickAction('переведи на английский: ')">🌍 Перевод</button>
+  <button class="chip" onclick="quickAction('напиши краткое резюме для: ')">📄 Резюме</button>
+  <button class="chip" onclick="quickAction('объясни простыми словами: ')">💡 Объяснение</button>
+  <button class="chip" onclick="quickAction('составь план для: ')">📋 Планирование</button>
+  <button class="chip" onclick="quickAction('напиши email для: ')">✉️ Email</button>
+  <button class="chip" onclick="quickAction('исправь ошибки в тексте: ')">✏️ Редактура</button>
+  <button class="chip" onclick="quickAction('напиши код для: ')">💻 Код</button>
+  <button class="chip" onclick="quickAction('придумай идеи для: ')">🎯 Идеи</button>
+</div>
+
+<!-- Chat -->
+<div class="chat" id="chat">
+  <div class="welcome" id="welcome">
+    <div class="welcome-icon">✦</div>
+    <h2>Привет! Я ваш ИИ-ассистент</h2>
+    <p>Помогу с переводом, планированием, кодом, текстами и любыми вопросами — на любом языке</p>
+    <div class="welcome-examples">
+      <button class="ex-card" onclick="sendExample('Переведи «Доброе утро» на 5 языков')">
+        <span class="ex-icon">🌍</span>Переведи на несколько языков
+      </button>
+      <button class="ex-card" onclick="sendExample('Составь план тренировок на неделю')">
+        <span class="ex-icon">💪</span>Составь план тренировок
+      </button>
+      <button class="ex-card" onclick="sendExample('Напиши краткий профессиональный email коллеге')">
+        <span class="ex-icon">✉️</span>Напиши деловой email
+      </button>
+      <button class="ex-card" onclick="sendExample('Объясни что такое квантовые вычисления')">
+        <span class="ex-icon">🔬</span>Объясни сложную тему
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Input -->
+<div class="input-area">
+  <div class="input-row">
+    <textarea id="userInput" placeholder="Напишите что угодно..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="sendBtn" onclick="sendMessage()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="white"/>
+      </svg>
+    </button>
+  </div>
+  <div class="input-hint">Enter — отправить • Shift+Enter — новая строка</div>
+</div>
+
+<script>
+let API_KEY = localStorage.getItem('claude_api_key') || '';
+let history = [];
+let isLoading = false;
+
+const SYSTEM_PROMPT = `Ты универсальный ИИ-ассистент. Ты помогаешь с ЛЮБЫМИ задачами:
+- Переводы на любые языки
+- Составление текстов, emails, резюме
+- Объяснения сложных тем простыми словами
+- Написание кода
+- Планирование задач и проектов
+- Анализ и редактирование текста
+- Ответы на любые вопросы
+- Генерация идей и советы
+
+Отвечай на том же языке, на котором пишет пользователь.
+Будь конкретным, полезным и дружелюбным.
+Используй **жирный** для ключевых слов и \`код\` для технических терминов.`;
+
+// Init
+if (API_KEY) {
+  document.getElementById('apiModal').style.display = 'none';
+}
+
+function saveKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-')) {
+    document.getElementById('apiKeyInput').style.borderColor = '#e24b4a';
+    return;
+  }
+  API_KEY = key;
+  localStorage.setItem('claude_api_key', key);
+  document.getElementById('apiModal').style.display = 'none';
+}
+
+function changeKey() {
+  document.getElementById('apiKeyInput').value = API_KEY;
+  document.getElementById('apiModal').style.display = 'flex';
+}
+
+function clearChat() {
+  history = [];
+  const chat = document.getElementById('chat');
+  chat.innerHTML = '';
+  chat.innerHTML = `<div class="welcome" id="welcome">
+    <div class="welcome-icon">✦</div>
+    <h2>Чат очищен</h2>
+    <p>Начните новый разговор</p>
+  </div>`;
+}
+
+function quickAction(prefix) {
+  const input = document.getElementById('userInput');
+  input.value = prefix;
+  input.focus();
+  autoResize(input);
+}
+
+function sendExample(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function renderText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+function addMsg(role, content) {
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+
+  if (role === 'bot') {
+    div.innerHTML = `
+      <div class="avatar bot">✦</div>
+      <div class="bubble bot" id="msg-${Date.now()}">${renderText(content)}</div>`;
+  } else {
+    div.innerHTML = `
+      <div class="avatar user-av">Я</div>
+      <div class="bubble user">${content.replace(/\n/g, '<br>')}</div>`;
+  }
+
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing';
+  div.innerHTML = `
+    <div class="avatar bot">✦</div>
+    <div class="bubble bot typing">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  if (!API_KEY) {
+    document.getElementById('apiModal').style.display = 'flex';
+    return;
+  }
+
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+
+  addTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2048,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+
+    const data = await res.json();
+    const typing = document.getElementById('typing');
+    if (typing) typing.remove();
+
+    if (data.content && data.content[0]) {
+      const reply = data.content[0].text;
+      history.push({ role: 'assistant', content: reply });
+      addMsg('bot', reply);
+    } else if (data.error) {
+      addMsg('bot', `⚠️ Ошибка: ${data.error.message}`);
+    }
+  } catch (err) {
+    const typing = document.getElementById('typing');
+    if (typing) typing.remove();
+    addMsg('bot', '⚠️ Не удалось подключиться. Проверьте API ключ и интернет-соединение.');
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('userInput').focus();
+}
+</script>
+</body>
+</html>
